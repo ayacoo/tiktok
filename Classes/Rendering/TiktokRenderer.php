@@ -107,7 +107,7 @@ class TiktokRenderer implements FileRendererInterface
             );
             $extSettings = $extbaseFrameworkConfiguration['plugin.']['tx_tiktok.']['settings.'] ?? null;
             if (is_array($extSettings)) {
-                $privacy = (bool)$extSettings['privacy'] ?? false;
+                $privacy = (bool)($extSettings['privacy'] ?? false);
             }
             return $privacy;
         } catch (NoServerRequestGivenException $e) {
