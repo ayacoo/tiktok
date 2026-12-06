@@ -7,7 +7,6 @@ namespace Ayacoo\Tiktok\Tests\Unit\Form\Element;
 use Ayacoo\Tiktok\Form\Element\OpenOnTiktokElement;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use TYPO3\CMS\Backend\Form\NodeFactory;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 
 final class OpenOnTiktokElementTest extends UnitTestCase
@@ -16,7 +15,7 @@ final class OpenOnTiktokElementTest extends UnitTestCase
     #[DataProvider('fileValueDataProvider')]
     public function resolveFileUidReadsAllFormEngineFormats(mixed $value, int $expected): void
     {
-        $subject = new OpenOnTiktokElement(new NodeFactory(), []);
+        $subject = (new \ReflectionClass(OpenOnTiktokElement::class))->newInstanceWithoutConstructor();
         $method = new \ReflectionMethod($subject, 'resolveFileUid');
 
         self::assertSame($expected, $method->invoke($subject, $value));

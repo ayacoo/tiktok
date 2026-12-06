@@ -55,7 +55,7 @@ class UpdateMetadataCommand extends Command
         foreach ($videos as $video) {
             $file = $this->resourceFactory->getFileObject($video['uid']);
             $metaData = $tiktokHelper->getMetaData($file);
-            if (!empty($metaData)) {
+            if ($metaData !== []) {
                 $this->metadataRepository->update($file->getUid(), $metaData);
 
                 // without a new thumbnail the existing preview is the best one available

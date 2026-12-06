@@ -28,16 +28,18 @@ class OpenOnTiktokElement extends AbstractFormElement
 
         $languageService = $this->getLanguageService();
         $icon = GeneralUtility::makeInstance(IconFactory::class)->getIcon('actions-document-view', IconSize::SMALL);
+        $label = $languageService->sL(self::LANGUAGE_FILE . 'sys_file_metadata.tiktok_open');
+        $title = $languageService->sL(self::LANGUAGE_FILE . 'sys_file_metadata.tiktok_open.title');
 
         $html = [];
         $html[] = '<div class="formengine-field-item t3js-formengine-field-item">';
-        $html[] = '<a class="btn btn-default" href="' . htmlspecialchars($url) . '" target="_blank" rel="noopener noreferrer"'
-            . ' title="' . htmlspecialchars($languageService->sL(self::LANGUAGE_FILE . 'sys_file_metadata.tiktok_open.title')) . '">';
-        $html[] = $icon->render() . ' ' . htmlspecialchars($languageService->sL(self::LANGUAGE_FILE . 'sys_file_metadata.tiktok_open'));
+        $html[] = '<a class="btn btn-default" href="' . htmlspecialchars($url) . '"'
+            . ' target="_blank" rel="noopener noreferrer" title="' . htmlspecialchars($title) . '">';
+        $html[] = $icon->render() . ' ' . htmlspecialchars($label);
         $html[] = '</a>';
         $html[] = '</div>';
 
-        $resultArray['html'] = $this->wrapWithFieldsetAndLegend(implode(LF, $html));
+        $resultArray['html'] = $this->wrapWithFieldsetAndLegend(implode("\n", $html));
         return $resultArray;
     }
 
@@ -49,7 +51,8 @@ class OpenOnTiktokElement extends AbstractFormElement
         }
 
         try {
-            $url = (string)GeneralUtility::makeInstance(ResourceFactory::class)->getFileObject($fileUid)->getPublicUrl();
+            $file = GeneralUtility::makeInstance(ResourceFactory::class)->getFileObject($fileUid);
+            $url = (string)$file->getPublicUrl();
         } catch (\Exception) {
             return '';
         }

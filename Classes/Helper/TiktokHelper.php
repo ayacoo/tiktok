@@ -152,7 +152,8 @@ class TiktokHelper extends AbstractOEmbedHelper
     protected function getCustomPreviewImage(FileReference $customThumbnail, string $videoId): string
     {
         // the checksum in the name makes a replaced image visible without further cleanup
-        $temporaryFileName = $this->getCustomPreviewPrefix($videoId) . substr($customThumbnail->getSha1(), 0, 12) . '.' . $customThumbnail->getExtension();
+        $fileName = substr($customThumbnail->getSha1(), 0, 12) . '.' . $customThumbnail->getExtension();
+        $temporaryFileName = $this->getCustomPreviewPrefix($videoId) . $fileName;
 
         if (!is_file($temporaryFileName)) {
             $this->removeCustomPreviewImages($videoId);
@@ -170,7 +171,8 @@ class TiktokHelper extends AbstractOEmbedHelper
 
     protected function removeCustomPreviewImages(string $videoId): void
     {
-        foreach (glob($this->getCustomPreviewPrefix($videoId) . '*') ?: [] as $outdatedFile) {
+        $outdatedFiles = glob($this->getCustomPreviewPrefix($videoId) . '*');
+        foreach (is_array($outdatedFiles) ? $outdatedFiles : [] as $outdatedFile) {
             unlink($outdatedFile);
         }
     }

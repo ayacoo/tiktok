@@ -23,6 +23,7 @@ class DataHandlerHook
     ) {
     }
 
+    // phpcs:ignore PSR1.Methods.CamelCapsMethodName -- name is defined by the TYPO3 hook
     public function processDatamap_afterAllOperations(DataHandler $dataHandler): void
     {
         $referenceUids = [];
@@ -32,6 +33,7 @@ class DataHandlerHook
         $this->refreshPreviews($referenceUids);
     }
 
+    // phpcs:ignore PSR1.Methods.CamelCapsMethodName -- name is defined by the TYPO3 hook
     public function processCmdmap_afterFinish(DataHandler $dataHandler): void
     {
         $this->refreshPreviews(array_map('intval', array_keys($dataHandler->cmdmap['sys_file_reference'] ?? [])));
@@ -54,7 +56,10 @@ class DataHandlerHook
             ->select('uid_foreign')
             ->from('sys_file_reference')
             ->where(
-                $queryBuilder->expr()->in('uid', $queryBuilder->createNamedParameter($referenceUids, Connection::PARAM_INT_ARRAY)),
+                $queryBuilder->expr()->in(
+                    'uid',
+                    $queryBuilder->createNamedParameter($referenceUids, Connection::PARAM_INT_ARRAY)
+                ),
                 $queryBuilder->expr()->eq('tablenames', $queryBuilder->createNamedParameter('sys_file_metadata')),
                 $queryBuilder->expr()->eq('fieldname', $queryBuilder->createNamedParameter('tiktok_custom_thumbnail'))
             )
@@ -69,7 +74,10 @@ class DataHandlerHook
         $fileUids = $queryBuilder
             ->select('file')
             ->from('sys_file_metadata')
-            ->where($queryBuilder->expr()->in('uid', $queryBuilder->createNamedParameter(array_map('intval', $metadataUids), Connection::PARAM_INT_ARRAY)))
+            ->where($queryBuilder->expr()->in(
+                'uid',
+                $queryBuilder->createNamedParameter(array_map('intval', $metadataUids), Connection::PARAM_INT_ARRAY)
+            ))
             ->executeQuery()
             ->fetchFirstColumn();
 

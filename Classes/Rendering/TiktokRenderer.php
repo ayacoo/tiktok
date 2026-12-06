@@ -89,7 +89,8 @@ class TiktokRenderer implements FileRendererInterface
 
         return sprintf(
             '<iframe %s="%s" title="%s" width="325" height="578" style="max-width:100%%;border:0" '
-            . 'allow="encrypted-media; fullscreen; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>',
+            . 'allow="encrypted-media; fullscreen; picture-in-picture; web-share" '
+            . 'allowfullscreen loading="lazy"></iframe>',
             $srcAttribute,
             htmlspecialchars(sprintf(self::PLAYER_URL, $videoId)),
             htmlspecialchars($title !== '' ? $title : 'TikTok video')

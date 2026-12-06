@@ -113,7 +113,9 @@ final class TiktokHelperTest extends UnitTestCase
             ->disableOriginalConstructor()
             ->getMock();
         $tiktokHelper->method('getOnlineMediaId')->willReturn('123456');
-        $tiktokHelper->method('getOEmbedData')->willReturn(['width' => '325', 'height' => '578', 'html' => '<iframe></iframe>']);
+        $tiktokHelper->method('getOEmbedData')->willReturn(
+            ['width' => '325', 'height' => '578', 'html' => '<iframe></iframe>']
+        );
 
         $result = $tiktokHelper->getMetaData($this->createMock(File::class));
 
