@@ -7,6 +7,26 @@ if (!defined('TYPO3')) {
 }
 
 $additionalColumns = [
+    'tiktok_open' => [
+        'exclude' => true,
+        'label' => 'LLL:EXT:tiktok/Resources/Private/Language/locallang_db.xlf:sys_file_metadata.tiktok_open.label',
+        'config' => [
+            'type' => 'user',
+            'renderType' => 'tiktokOpenButton',
+        ],
+        'displayCond' => 'USER:Ayacoo\\Tiktok\\Tca\\DisplayCond\\IsTiktok->match',
+    ],
+    'tiktok_custom_thumbnail' => [
+        'exclude' => true,
+        'label' => 'LLL:EXT:tiktok/Resources/Private/Language/locallang_db.xlf:sys_file_metadata.tiktok_custom_thumbnail',
+        'description' => 'LLL:EXT:tiktok/Resources/Private/Language/locallang_db.xlf:sys_file_metadata.tiktok_custom_thumbnail.description',
+        'config' => [
+            'type' => 'file',
+            'maxitems' => 1,
+            'allowed' => 'jpg,jpeg,png,gif,webp',
+        ],
+        'displayCond' => 'USER:Ayacoo\\Tiktok\\Tca\\DisplayCond\\IsTiktok->match',
+    ],
     'tiktok_thumbnail' => [
         'exclude' => true,
         'label' => 'LLL:EXT:tiktok/Resources/Private/Language/locallang_db.xlf:sys_file_metadata.tiktok_thumbnail',
@@ -58,7 +78,8 @@ $additionalColumns = [
 ];
 
 ExtensionManagementUtility::addTCAcolumns('sys_file_metadata', $additionalColumns);
+ExtensionManagementUtility::addToAllTCAtypes('sys_file_metadata', 'tiktok_open', '', 'after:title');
 ExtensionManagementUtility::addToAllTCAtypes(
     'sys_file_metadata',
-    '--div--;LLL:EXT:tiktok/Resources/Private/Language/locallang_db.xlf:tab.tiktok, tiktok_thumbnail, tiktok_html, tiktok_author_url, tiktok_username'
+    '--div--;LLL:EXT:tiktok/Resources/Private/Language/locallang_db.xlf:tab.tiktok, tiktok_custom_thumbnail, tiktok_thumbnail, tiktok_html, tiktok_author_url, tiktok_username'
 );

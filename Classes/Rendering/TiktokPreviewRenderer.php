@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Ayacoo\Tiktok\Rendering;
 
+use Ayacoo\Tiktok\Helper\TiktokHelper;
 use TYPO3\CMS\Backend\Preview\StandardContentPreviewRenderer;
 use TYPO3\CMS\Backend\Utility\BackendUtility;
 use TYPO3\CMS\Backend\View\BackendLayout\Grid\GridColumnItem;
@@ -37,7 +38,10 @@ class TiktokPreviewRenderer extends StandardContentPreviewRenderer
                 if (!$fileObject->isMissing()) {
                     $content .= '<a href="' . $fileObject->getPublicUrl() . '" target="_blank">';
                     $content .= htmlspecialchars($fileObject->getProperty('title') ?? '');
-                    $content .= htmlspecialchars(' (@' . $fileObject->getProperty('tiktok_username') . ')');
+                    $username = (string)$fileObject->getProperty('tiktok_username');
+                    if ($username !== '') {
+                        $content .= htmlspecialchars(' (@' . $username . ')');
+                    }
 
                     // use latest processed file (64px)
                     /**
@@ -49,8 +53,11 @@ class TiktokPreviewRenderer extends StandardContentPreviewRenderer
                      */
 
                     // use original thumbnail and control the size
-                    $image = $fileObject->getMetaData()->offsetGet('tiktok_thumbnail') ?? '';
-                    $content .= '<br/><img style="height: 150px;" src="' . htmlspecialchars((string) $image) . '" />';
+                    $customThumbnail = GeneralUtility::makeInstance(TiktokHelper::class, 'tiktok')->getCustomThumbnail($fileObject);
+                    $image = $customThumbnail?->getPublicUrl() ?? $fileObject->getMetaData()->offsetGet('tiktok_thumbnail') ?? '';
+                    if ($image !== '') {
+                        $content .= '<br/><img style="height: 150px;" src="' . htmlspecialchars((string) $image) . '" />';
+                    }
 
                     $content .= '</a>';
                     $content .= '<hr/>';

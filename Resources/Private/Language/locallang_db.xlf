@@ -5,6 +5,21 @@
       <trans-unit id="tab.tiktok" resname="tab.tiktok">
         <source>TikTok</source>
       </trans-unit>
+      <trans-unit id="sys_file_metadata.tiktok_open.label" resname="sys_file_metadata.tiktok_open.label">
+        <source>TikTok video</source>
+      </trans-unit>
+      <trans-unit id="sys_file_metadata.tiktok_open" resname="sys_file_metadata.tiktok_open">
+        <source>Show on TikTok</source>
+      </trans-unit>
+      <trans-unit id="sys_file_metadata.tiktok_open.title" resname="sys_file_metadata.tiktok_open.title">
+        <source>Opens the video on TikTok in a new window, e.g. to copy the title</source>
+      </trans-unit>
+      <trans-unit id="sys_file_metadata.tiktok_custom_thumbnail" resname="sys_file_metadata.tiktok_custom_thumbnail">
+        <source>Custom thumbnail</source>
+      </trans-unit>
+      <trans-unit id="sys_file_metadata.tiktok_custom_thumbnail.description" resname="sys_file_metadata.tiktok_custom_thumbnail.description">
+        <source>Used as preview image in the backend. It takes precedence over the TikTok thumbnail and is never overwritten by metadata updates.</source>
+      </trans-unit>
       <trans-unit id="sys_file_metadata.tiktok_thumbnail" resname="sys_file_metadata.tiktok_thumbnail">
         <source>TikTok thumbnail</source>
       </trans-unit>

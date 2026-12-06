@@ -5,6 +5,9 @@
 * Tiktok videos can be created as a file in the TYPO3 file list
 * Tiktok videos can be used and output with the text with media element
 * Update metadata via command
+* A button in the metadata opens the video on TikTok in a new window, e.g. to
+  copy the title
+* A custom thumbnail can be stored per video
 
 ## 2 Usage
 
@@ -37,12 +40,50 @@ For better compatibility, emojis are removed from the title or description.
 
 #### Output
 
-For the output, the HTML is used directly from [Tiktok][4].
+The output is an iframe of the TikTok [Embed Player][4], built from the video
+ID. The HTML stored in `tiktok_html` is no longer used for the output.
+
+#### Why information is missing
+
+TikTok's oEmbed interface (documented as "Embed Videos") no longer delivers
+`title`, `author_name`, `author_url` and `thumbnail_url` for videos. The
+response only contains the embed `html`, `width` and `height` (checked in
+December 2026). TikTok also announces in its documentation that Embed Videos
+"will be deprecated soon" and recommends the Embed Player for new
+integrations, which is why the output was switched to it. The Embed Player
+delivers no metadata at all.
+
+As far as we can see, TikTok offers no official way to get the thumbnail of
+an arbitrary public video. The Display API has a `cover_image_url`, but it only
+works for videos of the authorizing user and the link is valid for 6 hours
+only. Therefore:
+
+* **Username**: is taken from the URL that is entered when the video is
+  created. For records created earlier it stays as it is.
+* **Title**: is no longer filled automatically (the file name is the video ID).
+  Use the "Show on TikTok" button in the metadata to open the video and copy the
+  title. Existing titles are never overwritten with empty values by a metadata
+  update.
+* **Thumbnail**: the backend shows the custom thumbnail, otherwise the stored
+  TikTok thumbnail of older records, otherwise a placeholder. The thumbnail
+  stored by older versions is a temporary link of TikTok and may no longer work.
+  In the frontend the player shows its own cover.
+
+#### Custom thumbnail
+
+In the "TikTok" tab of the metadata an image can be added as "Custom
+thumbnail". It is stored in its own field `tiktok_custom_thumbnail`, so the
+read-only field `tiktok_thumbnail` of older records and the metadata update are
+not affected. It is only used as preview image in the backend and takes
+precedence over `tiktok_thumbnail`. Adding, replacing or removing it renews the
+preview image automatically.
 
 #### SQL changes
 
-In order not to have to access the oEmbed interface permanently, four fields are
-added to the sys_file_metadata table
+In order not to have to access the oEmbed interface permanently, fields are
+added to the sys_file_metadata table. After updating, run
+`vendor/bin/typo3 extension:setup -e tiktok` (or the database compare) once for
+the new field `tiktok_custom_thumbnail`.
 
 ## 3 Developer Corner
 
@@ -83,7 +124,9 @@ class TiktokOutputEventListener
 
 ### 3.2 Backend Preview
 
-In the backend, the preview is used by TextMediaRenderer. For online media, this
+In the backend, the preview image is the custom thumbnail, otherwise the
+`tiktok_thumbnail`, otherwise a placeholder. The preview is used by
+TextMediaRenderer. For online media, this
 only displays the provider's icon, in this case tiktok. If you want to display
 the thumbnail, for example, you need your own renderer that overwrites
 Textmedia. An example renderer is available in the project. Caution: This
@@ -147,7 +190,7 @@ to accept only bugfixes if we can reproduce the issue.
 
 [3]: https://github.com/georgringer/news
 
-[4]: https://developers.tiktok.com/doc/embed-videos
+[4]: https://developers.tiktok.com/doc/embed-player
 
 [5]: https://github.com/b13/online-media-updater
 

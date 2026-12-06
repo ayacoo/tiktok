@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Ayacoo\Tiktok\Tests\Unit\Rendering;
 
-use Ayacoo\Tiktok\Event\ModifyTiktokOutputEvent;
 use Ayacoo\Tiktok\Helper\TiktokHelper;
 use Ayacoo\Tiktok\Rendering\TiktokRenderer;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -127,76 +126,60 @@ final class TiktokRendererTest extends UnitTestCase
     }
 
     #[Test]
-    public function renderReturnsTiktokHtml(): void
+    public function renderReturnsEmbedPlayerIframe(): void
     {
-        $iframe = '<iframe src="https://www.tiktok.com" />';
+        $subject = $this->createRenderer(false, '123456');
 
-        $fileResourceMock = $this->createMock(File::class);
-        $fileResourceMock->expects(self::any())->method('getMimeType')->willReturn('video/tiktok');
-        $fileResourceMock->expects(self::any())->method('getExtension')->willReturn('tiktok');
-        $fileResourceMock->expects(self::any())->method('getProperty')->with('tiktok_html')->willReturn($iframe);
+        $result = $subject->render($this->createMock(File::class), 100, 100);
 
-        $event = new ModifyTiktokOutputEvent($iframe);
-
-        $eventDispatcherMock = $this->getMockBuilder(EventDispatcherInterface::class)->getMock();
-        $eventDispatcherMock->expects(self::once())->method('dispatch')->with(self::anything())->willReturn($event);
-
-        $configurationManagerMock = $this->getMockBuilder(ConfigurationManager::class)
-            ->onlyMethods(['getConfiguration'])
-            ->disableOriginalConstructor()
-            ->getMock();
-
-        $subject = new TiktokRenderer($eventDispatcherMock, $configurationManagerMock);
-
-        $expected = $iframe;
-
-        $result = $subject->render($fileResourceMock, 100, 100);
-        self::assertSame($expected, $result);
+        self::assertStringStartsWith(
+            '<iframe src="https://www.tiktok.com/player/v1/123456?music_info=1&amp;description=1"',
+            $result
+        );
+        self::assertStringNotContainsString('autoplay', $result);
     }
 
     #[Test]
-    public function renderWithPrivacyTrueReturnsModifiedTiktokHtml(): void
+    public function renderWithPrivacyTrueUsesDataSrc(): void
     {
-        $iframe = '<iframe src="https://www.tiktok.com" />';
-        $expected = '<iframe data-name="script-tiktok" data-src="https://www.tiktok.com" />';
+        $subject = $this->createRenderer(true, '123456');
 
-        $fileResourceMock = $this->createMock(File::class);
-        $fileResourceMock->expects(self::any())->method('getMimeType')->willReturn('video/tiktok');
-        $fileResourceMock->expects(self::any())->method('getExtension')->willReturn('tiktok');
-        $fileResourceMock->expects(self::any())->method('getProperty')->with('tiktok_html')->willReturn($iframe);
+        $result = $subject->render($this->createMock(File::class), 100, 100);
 
-        $event = new ModifyTiktokOutputEvent($expected);
+        self::assertStringStartsWith('<iframe data-name="script-tiktok" data-src="https://www.tiktok.com/', $result);
+        self::assertStringNotContainsString(' src=', $result);
+    }
+
+    #[Test]
+    public function renderWithInvalidVideoIdReturnsEmptyString(): void
+    {
+        $subject = $this->createRenderer(false, '"><script>');
+
+        $result = $subject->render($this->createMock(File::class), 100, 100);
+
+        self::assertSame('', $result);
+    }
+
+    private function createRenderer(bool $privacy, string $videoId): TiktokRenderer
+    {
         $eventDispatcherMock = $this->createMock(EventDispatcherInterface::class);
-        $eventDispatcherMock->expects(self::once())->method('dispatch')->with($event)->willReturn($event);
+        $eventDispatcherMock->method('dispatch')->willReturnArgument(0);
 
         $configurationManagerMock = $this->getMockBuilder(ConfigurationManager::class)
             ->onlyMethods(['getConfiguration'])
             ->disableOriginalConstructor()
             ->getMock();
-
-        $pluginConfig = [
-            'plugin.' => [
-                'tx_tiktok.' => [
-                    'settings.' => [
-                        'privacy' => true,
-                    ],
-                ],
-            ],
-        ];
-
-        $configurationManagerMock
-            ->expects(self::atLeastOnce())
-            ->method('getConfiguration')
-            ->with(ConfigurationManagerInterface::CONFIGURATION_TYPE_FULL_TYPOSCRIPT)
-            ->willReturn($pluginConfig);
-
-        $subject = new TiktokRenderer(
-            $eventDispatcherMock,
-            $configurationManagerMock
+        $configurationManagerMock->method('getConfiguration')->willReturn(
+            ['plugin.' => ['tx_tiktok.' => ['settings.' => ['privacy' => $privacy]]]]
         );
 
-        $result = $subject->render($fileResourceMock, 100, 100);
-        self::assertSame($expected, $result);
+        $helperMock = $this->createMock(TiktokHelper::class);
+        $helperMock->method('getOnlineMediaId')->willReturn($videoId);
+
+        $subject = new TiktokRenderer($eventDispatcherMock, $configurationManagerMock);
+        (new \ReflectionProperty($subject, 'onlineMediaHelper'))->setValue($subject, $helperMock);
+
+        return $subject;
     }
 
     protected function buildReflectionForProtectedFunction(

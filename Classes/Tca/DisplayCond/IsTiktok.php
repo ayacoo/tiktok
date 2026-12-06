@@ -16,6 +16,6 @@ class IsTiktok
             return false;
         }
 
-        return (!empty($record['tiktok_html'] ?? ''));
+        return !empty($record['tiktok_html'] ?? '') || !empty($record['tiktok_username'] ?? '');
     }
 }
