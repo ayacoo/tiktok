@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Ayacoo\Tiktok\Rendering;
 
+use Ayacoo\Tiktok\Helper\TiktokHelper;
 use TYPO3\CMS\Backend\Preview\StandardContentPreviewRenderer;
 use TYPO3\CMS\Backend\Utility\BackendUtility;
 use TYPO3\CMS\Backend\View\BackendLayout\Grid\GridColumnItem;
-use TYPO3\CMS\Core\Resource\ProcessedFileRepository;
+use TYPO3\CMS\Core\Resource\File;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 /**
@@ -35,29 +36,31 @@ class TiktokPreviewRenderer extends StandardContentPreviewRenderer
                 }
                 $fileObject = $fileReferenceObject->getOriginalFile();
                 if (!$fileObject->isMissing()) {
-                    $content .= '<a href="' . $fileObject->getPublicUrl() . '" target="_blank">';
-                    $content .= htmlspecialchars($fileObject->getProperty('title') ?? '');
-                    $content .= htmlspecialchars(' (@' . $fileObject->getProperty('tiktok_username') . ')');
-
-                    // use latest processed file (64px)
-                    /**
-                     * $processedFiles = $processedFileRepository->findAllByOriginalFile($fileObject);
-                     * foreach ($processedFiles as $processedFile) {
-                     * $content .= '<br/><img src="' . $processedFile->getPublicUrl() . '" />';
-                     * break;
-                     * }
-                     */
-
-                    // use original thumbnail and control the size
-                    $image = $fileObject->getMetaData()->offsetGet('tiktok_thumbnail') ?? '';
-                    $content .= '<br/><img style="height: 150px;" src="' . htmlspecialchars((string) $image) . '" />';
-
-                    $content .= '</a>';
-                    $content .= '<hr/>';
+                    $content .= $this->renderAsset($fileObject);
                 }
             }
         }
 
         return $content;
+    }
+
+    protected function renderAsset(File $fileObject): string
+    {
+        $content = '<a href="' . $fileObject->getPublicUrl() . '" target="_blank">';
+        $content .= htmlspecialchars($fileObject->getProperty('title') ?? '');
+        $username = (string)$fileObject->getProperty('tiktok_username');
+        if ($username !== '') {
+            $content .= htmlspecialchars(' (@' . $username . ')');
+        }
+
+        // custom thumbnail first, then the original one of older records
+        $customThumbnail = GeneralUtility::makeInstance(TiktokHelper::class, 'tiktok')
+            ->getCustomThumbnail($fileObject);
+        $image = $customThumbnail?->getPublicUrl() ?? $fileObject->getMetaData()->offsetGet('tiktok_thumbnail') ?? '';
+        if ($image !== '') {
+            $content .= '<br/><img style="height: 150px;" src="' . htmlspecialchars((string)$image) . '" />';
+        }
+
+        return $content . '</a><hr/>';
     }
 }

@@ -1,6 +1,6 @@
 {
 	"name": "ayacoo/tiktok",
-	"version": "4.0.0",
+	"version": "4.1.0",
 	"type": "typo3-cms-extension",
 	"description": "TikTok - Provides a TikTok online media helper",
 	"homepage": "https://www.ayacoo.de",
@@ -14,7 +14,7 @@
 		"GPL-2.0-or-later"
 	],
 	"require": {
-		"php": ">=8.2 < 8.6",
+		"php": ">=8.2 < 8.7",
 		"typo3/cms-core": "^14.3"
 	},
 	"require-dev": {

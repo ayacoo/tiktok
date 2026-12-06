@@ -55,25 +55,13 @@ class UpdateMetadataCommand extends Command
         foreach ($videos as $video) {
             $file = $this->resourceFactory->getFileObject($video['uid']);
             $metaData = $tiktokHelper->getMetaData($file);
-            if (!empty($metaData)) {
-                $newMetaData = [
-                    'width' => (int)$metaData['width'],
-                    'height' => (int)$metaData['height'],
-                    'tiktok_html' => $metaData['tiktok_html'],
-                    'tiktok_author_url' => $metaData['tiktok_author_url'],
-                    'tiktok_thumbnail' => $metaData['tiktok_thumbnail'],
-                    'tiktok_username' => $metaData['tiktok_username'],
-                ];
-                if (isset($metaData['title'])) {
-                    $newMetaData['title'] = $metaData['title'];
-                }
-                if (isset($metaData['author'])) {
-                    $newMetaData['author'] = $metaData['author'];
-                }
+            if ($metaData !== []) {
+                $this->metadataRepository->update($file->getUid(), $metaData);
 
-                $this->metadataRepository->update($file->getUid(), $newMetaData);
-
-                $this->handlePreviewImage($tiktokHelper, $file);
+                // without a new thumbnail the existing preview is the best one available
+                if (isset($metaData['tiktok_thumbnail'])) {
+                    $this->handlePreviewImage($tiktokHelper, $file);
+                }
 
                 $io->success($file->getProperty('title') . '(UID: ' . $file->getUid() . ') was processed');
             }

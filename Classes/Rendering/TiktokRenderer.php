@@ -22,6 +22,8 @@ use TYPO3\CMS\Extbase\Configuration\Exception\NoServerRequestGivenException;
  */
 class TiktokRenderer implements FileRendererInterface
 {
+    private const PLAYER_URL = 'https://www.tiktok.com/player/v1/%s?music_info=1&description=1';
+
     /**
      * @var OnlineMediaHelperInterface|false
      */
@@ -61,15 +63,38 @@ class TiktokRenderer implements FileRendererInterface
 
     public function render(FileInterface $file, $width, $height, array $options = [])
     {
-        $output = $file->getProperty('tiktok_html') ?? '';
-        if ($this->getPrivacySetting()) {
-            $output = str_replace('src', 'data-name="script-tiktok" data-src', $output);
-        }
+        $output = $this->buildPlayerHtml($file);
 
         $modifyTiktokOutputEvent = $this->eventDispatcher->dispatch(
             new ModifyTiktokOutputEvent($output)
         );
         return $modifyTiktokOutputEvent->getOutput();
+    }
+
+    protected function buildPlayerHtml(FileInterface $file): string
+    {
+        $orgFile = $file instanceof FileReference ? $file->getOriginalFile() : $file;
+        $helper = $this->getOnlineMediaHelper($file);
+        if (!$orgFile instanceof File || $helper === false) {
+            return '';
+        }
+
+        $videoId = $helper->getOnlineMediaId($orgFile);
+        if (!ctype_digit($videoId)) {
+            return '';
+        }
+
+        $srcAttribute = $this->getPrivacySetting() ? 'data-name="script-tiktok" data-src' : 'src';
+        $title = (string)$file->getProperty('title');
+
+        return sprintf(
+            '<iframe %s="%s" title="%s" width="325" height="578" style="max-width:100%%;border:0" '
+            . 'allow="encrypted-media; fullscreen; picture-in-picture; web-share" '
+            . 'allowfullscreen loading="lazy"></iframe>',
+            $srcAttribute,
+            htmlspecialchars(sprintf(self::PLAYER_URL, $videoId)),
+            htmlspecialchars($title !== '' ? $title : 'TikTok video')
+        );
     }
 
     /**
@@ -107,7 +132,7 @@ class TiktokRenderer implements FileRendererInterface
             );
             $extSettings = $extbaseFrameworkConfiguration['plugin.']['tx_tiktok.']['settings.'] ?? null;
             if (is_array($extSettings)) {
-                $privacy = (bool)$extSettings['privacy'] ?? false;
+                $privacy = (bool)($extSettings['privacy'] ?? false);
             }
             return $privacy;
         } catch (NoServerRequestGivenException $e) {

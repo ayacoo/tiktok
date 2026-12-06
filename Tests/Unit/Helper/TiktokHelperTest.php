@@ -7,6 +7,7 @@ namespace Ayacoo\Tiktok\Tests\Unit\Helper;
 use Ayacoo\Tiktok\Helper\TiktokHelper;
 use PHPUnit\Framework\Attributes\Test;
 use TYPO3\CMS\Core\Resource\File;
+use TYPO3\CMS\Core\Resource\Folder;
 use TYPO3\CMS\Core\Resource\OnlineMedia\Helpers\AbstractOEmbedHelper;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 
@@ -105,6 +106,41 @@ final class TiktokHelperTest extends UnitTestCase
     }
 
     #[Test]
+    public function getMetaDataOmitsValuesMissingInResponse(): void
+    {
+        $tiktokHelper = $this->getMockBuilder(TiktokHelper::class)
+            ->onlyMethods(['getOnlineMediaId', 'getOEmbedData'])
+            ->disableOriginalConstructor()
+            ->getMock();
+        $tiktokHelper->method('getOnlineMediaId')->willReturn('123456');
+        $tiktokHelper->method('getOEmbedData')->willReturn(
+            ['width' => '325', 'height' => '578', 'html' => '<iframe></iframe>']
+        );
+
+        $result = $tiktokHelper->getMetaData($this->createMock(File::class));
+
+        self::assertSame(['width' => 325, 'height' => 578, 'tiktok_html' => '<iframe></iframe>'], $result);
+    }
+
+    #[Test]
+    public function transformUrlToFileStoresUsernameFromUrl(): void
+    {
+        $fileMock = $this->createMock(File::class);
+        $tiktokHelper = $this->getMockBuilder(TiktokHelper::class)
+            ->onlyMethods(['transformMediaIdToFile', 'saveAuthor'])
+            ->setConstructorArgs(['tiktok'])
+            ->getMock();
+        $tiktokHelper->expects(self::once())->method('transformMediaIdToFile')
+            ->with('7715448874495708455')->willReturn($fileMock);
+        $tiktokHelper->expects(self::once())->method('saveAuthor')->with($fileMock, 'arminvanbuuren');
+
+        $tiktokHelper->transformUrlToFile(
+            'https://www.tiktok.com/@arminvanbuuren/video/7715448874495708455',
+            $this->createMock(Folder::class)
+        );
+    }
+
+    #[Test]
     public function handleTiktokTitle()
     {
         $title = 'Test <span>Title</span>';
@@ -134,7 +170,6 @@ final class TiktokHelperTest extends UnitTestCase
     {
         $reflectionCalendar = new \ReflectionClass($this->subject);
         $method = $reflectionCalendar->getMethod($methodName);
-        $method->setAccessible(true);
         return $method->invokeArgs($this->subject, $params);
     }
 }

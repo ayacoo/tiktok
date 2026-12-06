@@ -45,4 +45,10 @@ final class IsTiktokTest extends TestCase
         $params = ['record' => ['tiktok_html' => '<blockquote>...</blockquote>']];
         self::assertTrue($this->subject->match($params));
     }
+
+    public function testReturnsTrueIfOnlyUsernameIsSet(): void
+    {
+        $params = ['record' => ['tiktok_html' => '', 'tiktok_username' => 'arminvanbuuren']];
+        self::assertTrue($this->subject->match($params));
+    }
 }
